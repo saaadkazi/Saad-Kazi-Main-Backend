@@ -158,6 +158,40 @@ const logoutUser = async (req, res) => {
     }
 }
 
+const assignRole = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { role } = req.body;
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        user.role = role;
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Role Updated Successfully",
+            user
+        });
+
+        console.log("Role Updated");
+    }
+    catch (error) {
+        console.log(`Error in assignRole: ${error}`);
+        res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+}
+
 
 
 module.exports = {
@@ -165,5 +199,6 @@ module.exports = {
     getProfile,
     updateProfile,
     deleteUser,
-    logoutUser
+    logoutUser,
+    assignRole
 };
