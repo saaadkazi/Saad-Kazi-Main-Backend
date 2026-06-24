@@ -1,9 +1,10 @@
 const jwt = require("jsonwebtoken");
-const generateToken = (id, tokenVersion) => {
+const generateToken = (id, tokenVersion,role) => {
     return jwt.sign(
         { 
             id,
-            tokenVersion
+            tokenVersion,
+            role
         },
         process.env.jwt_secret,
         { expiresIn: "7d" }

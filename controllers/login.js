@@ -2,12 +2,10 @@ const User = require("../models/user");
 const bcrypt = require("bcrypt");
 
 const loginUser = async (req, res) => {
-    try
-    {
+    try {
         const { email, password } = req.body;
         const existingUser = await User.findOne({ email });
-        if(!existingUser)
-        {
+        if (!existingUser) {
             console.log("LoginError: User does not Exist");
             return res.status(401).json({
                 success: false,
@@ -20,17 +18,15 @@ const loginUser = async (req, res) => {
             existingUser.password
         );
 
-        if(!isMatch)
-        {
+        if (!isMatch) {
             res.status(401).json({
                 success: false,
                 message: "Incorrect email or password"
             });
         }
-        else
-        {
+        else {
             const generateToken = require("../utils/generateToken");
-            const token = generateToken(existingUser.id, existingUser.tokenVersion);   
+            const token = generateToken(existingUser.id, existingUser.tokenVersion, existingUser.role);
             res.status(200).json({
                 success: true,
                 message: "Logged in successfully",
@@ -40,8 +36,7 @@ const loginUser = async (req, res) => {
             console.log("User just logged in");
         }
     }
-    catch(error)
-    {
+    catch (error) {
         console.log(`Error in loginUser: ${error}`)
         res.status(500).json({
             success: false,
@@ -51,23 +46,20 @@ const loginUser = async (req, res) => {
 }
 
 const getProfile = async (req, res) => {
-    try
-    {
+    try {
         const user = await User.findById(req.user.id);
 
-        if(!user)
-        {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: "User not found"
             })
         }
 
-        res.status(200).json({user});
+        res.status(200).json({ user });
         console.log("profile request was made")
     }
-    catch(error)
-    {
+    catch (error) {
         console.log(`Error in getProfile: ${error}`);
         res.status(500).json({
             succes: false,
@@ -77,13 +69,11 @@ const getProfile = async (req, res) => {
 }
 
 const updateProfile = async (req, res) => {
-    try
-    {
+    try {
         const { name, password } = req.body;
         const user = await User.findById(req.user.id);
 
-        if(!user)
-        {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: "User not found"
@@ -103,8 +93,7 @@ const updateProfile = async (req, res) => {
 
         console.log(`User Updated`);
     }
-    catch(error)
-    {
+    catch (error) {
         console.log(`Error in updateUser: ${error}`);
         res.status(500).json({
             success: false,
@@ -114,11 +103,9 @@ const updateProfile = async (req, res) => {
 }
 
 const deleteUser = async (req, res) => {
-    try
-    {
+    try {
         const user = await User.findById(req.user.id);
-        if(!user)
-        {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: "User not found"
@@ -126,7 +113,7 @@ const deleteUser = async (req, res) => {
         }
 
         await user.deleteOne();
-        
+
         res.status(200).json({
             success: true,
             message: "User Deleted Successfully",
@@ -135,8 +122,7 @@ const deleteUser = async (req, res) => {
 
         console.log(`User Deleted`);
     }
-    catch(error)
-    {
+    catch (error) {
         console.log(`Error in deleteUser: ${error}`);
         res.status(500).json({
             success: false,
@@ -146,11 +132,9 @@ const deleteUser = async (req, res) => {
 }
 
 const logoutUser = async (req, res) => {
-    try
-    {
+    try {
         const user = await User.findById(req.user.id);
-        if(!user)
-        {
+        if (!user) {
             return res.status(404).json({
                 success: false,
                 message: "User not found"
@@ -165,8 +149,7 @@ const logoutUser = async (req, res) => {
         console.log("User Logged Out");
         console.log(`TokenVersion: ${user.tokenVersion}`);
     }
-    catch(error)
-    {
+    catch (error) {
         console.log(`Error in logoutUser: ${error}`);
         res.status(500).jsoj({
             success: false,
@@ -174,8 +157,10 @@ const logoutUser = async (req, res) => {
         });
     }
 }
- 
-module.exports = { 
+
+
+
+module.exports = {
     loginUser,
     getProfile,
     updateProfile,
